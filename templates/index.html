@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube ダウンローダー</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #2d1b69 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .settings-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.3s;
+        }
+
+        .settings-btn:hover {
+            color: #fff;
+            transform: rotate(90deg);
+        }
+
+        .youtube-icon {
+            width: 80px;
+            height: 56px;
+            background: #E74C3C;
+            border-radius: 12px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .youtube-icon::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid white;
+            border-top: 12px solid transparent;
+            border-bottom: 12px solid transparent;
+            margin-left: 3px;
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            background: #0f0f1e;
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #E74C3C;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-get {
+            background: #E74C3C;
+            color: white;
+        }
+
+        .btn-get:hover {
+            background: #C0392B;
+            transform: translateY(-2px);
+        }
+
+        .format-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .format-btn {
+            flex: 1;
+            padding: 15px 10px;
+            background: #0f0f1e;
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: #888;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .format-btn.active {
+            background: transparent;
+            border-color: #E74C3C;
+            color: #fff;
+        }
+
+        .video-info {
+            display: none;
+            background: #0f0f1e;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .video-info.show {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .thumbnail {
+            width: 120px;
+            height: 68px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .video-details h3 {
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .video-details p {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .quality-selector {
+            margin-bottom: 20px;
+        }
+
+        .quality-selector label {
+            display: block;
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            background: #0f0f1e;
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #E74C3C;
+        }
+
+        .btn-download {
+            width: 100%;
+            background: #E74C3C;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .btn-download:hover {
+            background: #C0392B;
+        }
+
+        .btn-download:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            display: none;
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .success-message p {
+            color: #00ff00;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .bulk-progress {
+            display: none;
+            background: #0f0f1e;
+            border: 2px solid #333;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .bulk-progress.show {
+            display: block;
+        }
+
+        .progress-item {
+            color: #fff;
+            font-size: 13px;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .progress-item:last-child {
+            border-bottom: none;
+        }
+
+        .progress-item.success {
+            color: #00ff00;
+        }
+
+        .progress-item.error {
+            color: #ff0000;
+        }
+
+        .progress-item.processing {
+            color: #ffaa00;
+        }
+
+        .folder-link {
+            color: #00ff00;
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .folder-link:hover {
+            color: #00dd00;
+        }
+
+        .note {
+            color: #666;
+            font-size: 11px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #fff;
+            margin: 10px 0;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #333;
+            border-top: 3px solid #E74C3C;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #fff;
+            font-size: 20px;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #fff;
+        }
+
+        .setting-item {
+            margin-bottom: 20px;
+        }
+
+        .setting-item label {
+            display: block;
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .setting-item input[type="text"] {
+            width: 100%;
+        }
+
+        .folder-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .folder-input-group input {
+            flex: 1;
+        }
+
+        .btn-select-folder {
+            padding: 15px 25px;
+            background: #444;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-select-folder:hover {
+            background: #666;
+        }
+
+        .current-path {
+            color: #00ff00;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="settings-btn" onclick="openSettings()">⚙️</button>
+            <div class="youtube-icon"></div>
+            <h1>YouTube ダウンローダー</h1>
+            <p class="subtitle">限定動画・通常動画をMP4でダウンロード</p>
+            <div style="margin-top: 15px;">
+                <a href="/title_cooker" style="color: #FF5722; text-decoration: none; font-size: 14px; border: 1px solid #FF5722; padding: 5px 15px; border-radius: 20px; transition: all 0.3s; display: inline-block;">🥘 タイトルクッカーを起動</a>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; color: #888; font-size: 12px; margin-bottom: 8px;">
+                URLを入力（複数の場合は改行で区切ってください）
+            </label>
+            <textarea id="urlInput" placeholder="https://youtu.be/xxx&#10;&#10;複数のURLを改行で入力すると一括ダウンロードできます" style="width: 100%; height: 100px; padding: 15px; background: #0f0f1e; border: 2px solid #333; border-radius: 10px; color: #fff; font-size: 14px; resize: vertical;"></textarea>
+        </div>
+
+        <div class="format-selector">
+            <button class="format-btn active" data-format="mp4" onclick="selectFormat('mp4')">MP4 (動画)</button>
+            <button class="format-btn" data-format="mp3" onclick="selectFormat('mp3')">M4A (音声のみ)</button>
+            <button class="format-btn" data-format="subtitle" onclick="selectFormat('subtitle')">字幕 (テキスト)</button>
+        </div>
+
+        <div class="video-info" id="videoInfo">
+            <img class="thumbnail" id="thumbnail" src="" alt="サムネイル">
+            <div class="video-details">
+                <h3 id="videoTitle">お祝いのメッセージ</h3>
+                <p id="videoDuration">ししのこ幼稚園・5:53</p>
+            </div>
+        </div>
+
+        <div class="quality-selector">
+            <label>画質を選択</label>
+            <select id="qualitySelect">
+                <option value="best">最高画質 (自動)</option>
+            </select>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>処理中...</p>
+        </div>
+
+        <button class="btn btn-download" onclick="smartDownload()">▶ ダウンロード</button>
+
+        <div class="bulk-progress" id="bulkProgress">
+            <h3 style="color: #fff; margin-bottom: 15px;">一括ダウンロード進捗</h3>
+            <div id="progressList"></div>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <p>完了！ファイル: <strong id="fileName"></strong><br>保存先: <span class="folder-link" onclick="openFolder()">📂 フォルダを開く</span></p>
+        </div>
+
+        <p class="note">※ このツールはローカルサーバー上で動作します。ダウンロードしたファイルは <span id="displayPath">downloads/</span> フォルダに保存されます。</p>
+    </div>
+
+    <!-- 設定モーダル -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ 設定</h2>
+                <button class="close-btn" onclick="closeSettings()">&times;</button>
+            </div>
+            <div class="setting-item">
+                <label>ダウンロード先フォルダ</label>
+                <div class="folder-input-group">
+                    <input type="text" id="downloadFolderInput" placeholder="/Users/admin/Downloads/" readonly>
+                    <button class="btn-select-folder" onclick="selectFolder()">📁 選択</button>
+                </div>
+                <p class="current-path">現在: <span id="currentPath">/Users/admin/Downloads/</span></p>
+            </div>
+            <button class="btn btn-download" onclick="saveSettings()">保存</button>
+        </div>
+    </div>
+
+    <script>
+        let currentFormat = 'mp4';
+        let currentUrl = '';
+
+        // ページ読み込み時に設定を取得
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('/get_config');
+                const config = await response.json();
+                const folder = config.download_folder || '/Users/admin/Downloads/';
+                document.getElementById('currentPath').textContent = folder;
+                document.getElementById('displayPath').textContent = folder;
+                document.getElementById('downloadFolderInput').value = folder;
+            } catch (error) {
+                console.error('設定の読み込みに失敗:', error);
+            }
+        });
+
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('show');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('show');
+        }
+
+        async function selectFolder() {
+            try {
+                const response = await fetch('/select_folder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    // キャンセルされた場合は何もしない
+                    if (!data.error.includes('キャンセル')) {
+                        alert('エラー: ' + data.error);
+                    }
+                    return;
+                }
+
+                // 選択されたパスを入力欄に設定
+                document.getElementById('downloadFolderInput').value = data.path;
+            } catch (error) {
+                alert('エラーが発生しました: ' + error.message);
+            }
+        }
+
+        async function saveSettings() {
+            const newFolder = document.getElementById('downloadFolderInput').value.trim();
+            if (!newFolder) {
+                alert('ダウンロード先を入力してください');
+                return;
+            }
+
+            try {
+                const response = await fetch('/update_config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ download_folder: newFolder })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('エラー: ' + data.error);
+                    return;
+                }
+
+                document.getElementById('currentPath').textContent = data.download_folder;
+                document.getElementById('displayPath').textContent = data.download_folder;
+                closeSettings();
+                alert('設定を保存しました');
+            } catch (error) {
+                alert('エラーが発生しました: ' + error.message);
+            }
+        }
+
+        function selectFormat(format) {
+            currentFormat = format;
+            document.querySelectorAll('.format-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-format="${format}"]`).classList.add('active');
+        }
+
+        async function getVideoInfo() {
+            // smartDownload()からcurrentUrlが設定されている場合はそれを使用
+            const url = currentUrl || document.getElementById('urlInput').value.trim().split('\n')[0];
+            if (!url) {
+                alert('URLを入力してください');
+                return;
+            }
+
+            currentUrl = url;
+            const loading = document.getElementById('loading');
+            loading.classList.add('show');
+
+            try {
+                const response = await fetch('/get_info', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('エラー: ' + data.error);
+                    return;
+                }
+
+                document.getElementById('thumbnail').src = data.thumbnail;
+                document.getElementById('videoTitle').textContent = data.title;
+
+                const duration = Math.floor(data.duration / 60) + ':' + String(data.duration % 60).padStart(2, '0');
+                document.getElementById('videoDuration').textContent = duration;
+
+                document.getElementById('videoInfo').classList.add('show');
+            } catch (error) {
+                alert('エラーが発生しました: ' + error.message);
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        async function openFolder() {
+            try {
+                const response = await fetch('/open_folder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('エラー: ' + data.error);
+                }
+            } catch (error) {
+                alert('エラーが発生しました: ' + error.message);
+            }
+        }
+
+        async function bulkDownload() {
+            const bulkUrls = document.getElementById('urlInput').value.trim();
+            if (!bulkUrls) {
+                alert('URLを入力してください（複数の場合は改行で区切る）');
+                return;
+            }
+
+            const urls = bulkUrls.split('\n').filter(url => url.trim());
+            if (urls.length === 0) {
+                alert('有効なURLがありません');
+                return;
+            }
+
+            const bulkProgress = document.getElementById('bulkProgress');
+            const progressList = document.getElementById('progressList');
+            bulkProgress.classList.add('show');
+            progressList.innerHTML = '';
+
+            for (let i = 0; i < urls.length; i++) {
+                const url = urls[i].trim();
+                const progressItem = document.createElement('div');
+                progressItem.className = 'progress-item processing';
+                progressItem.id = `progress-${i}`;
+                progressItem.textContent = `${i + 1}/${urls.length}: 処理中... ${url}`;
+                progressList.appendChild(progressItem);
+
+                try {
+                    const response = await fetch('/download', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            url: url,
+                            format: currentFormat,
+                            quality: document.getElementById('qualitySelect').value
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        progressItem.className = 'progress-item error';
+                        progressItem.textContent = `${i + 1}/${urls.length}: ❌ エラー - ${data.error}`;
+                    } else {
+                        progressItem.className = 'progress-item success';
+                        progressItem.textContent = `${i + 1}/${urls.length}: ✓ 完了 - ${data.filename}`;
+                    }
+                } catch (error) {
+                    progressItem.className = 'progress-item error';
+                    progressItem.textContent = `${i + 1}/${urls.length}: ❌ エラー - ${error.message}`;
+                }
+
+                // レート制限対策: 各ダウンロード間に2秒待機
+                if (i < urls.length - 1) {
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                }
+            }
+
+            alert('一括ダウンロード完了！');
+        }
+
+        async function smartDownload() {
+            const input = document.getElementById('urlInput').value.trim();
+            if (!input) {
+                alert('URLを入力してください');
+                return;
+            }
+
+            // 改行で分割してURLの数を確認
+            const urls = input.split('\n').filter(url => url.trim());
+
+            if (urls.length === 1) {
+                // 1つのURLの場合：情報を取得してからダウンロード
+                currentUrl = urls[0].trim();
+                await getVideoInfo();
+                // 少し待ってからダウンロード開始
+                setTimeout(() => downloadVideo(), 500);
+            } else {
+                // 複数のURLの場合：一括ダウンロード
+                await bulkDownload();
+            }
+        }
+
+        async function downloadVideo() {
+            if (!currentUrl) {
+                alert('URLを入力してください');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const successMessage = document.getElementById('successMessage');
+            successMessage.classList.remove('show');
+            loading.classList.add('show');
+
+            try {
+                const response = await fetch('/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        url: currentUrl,
+                        format: currentFormat,
+                        quality: document.getElementById('qualitySelect').value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('エラー: ' + data.error);
+                    return;
+                }
+
+                document.getElementById('fileName').textContent = data.filename;
+                successMessage.classList.add('show');
+            } catch (error) {
+                alert('エラーが発生しました: ' + error.message);
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>

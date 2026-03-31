@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>タイトルクッカー | Sabo Company</title>
+    <style>
+        :root {
+            --primary: #FF5722;
+            --secondary: #4CAF50;
+            --bg-dark: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --text-sub: #888888;
+            --border: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            color: var(--text-sub);
+            font-size: 0.9rem;
+        }
+
+        .input-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--border);
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .btn-generate:hover {
+            background: #f4511e;
+            transform: translateY(-2px);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .category-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        .category-header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        .category-name {
+            color: #FFC107;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .category-desc {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+        }
+
+        .title-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+        }
+
+        .title-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .title-text-wrap {
+            flex: 1;
+            margin-right: 15px;
+        }
+
+        .title-text {
+            font-size: 0.95rem;
+        }
+
+        .title-meta {
+            font-size: 0.7rem;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        .btn-copy {
+            padding: 8px 16px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-copy:hover {
+            opacity: 0.8;
+        }
+
+        /* 戻るリンク */
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .back-link:hover {
+            color: white;
+        }
+
+        /* ローディングアニメーション */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← ダウンローダーへ戻る</a>
+        
+        <div class="header">
+            <h1 id="mainTitle">🥘 タイトルクッカー</h1>
+            <p>バズるための方程式。極上のタイトルを召し上がれ。</p>
+        </div>
+
+        <div class="input-card">
+            <div class="form-group">
+                <label>何を・メインで伝えたいこと</label>
+                <input type="text" id="topicInput" placeholder="例：カレー, 自分軸, YouTube運営">
+            </div>
+            
+            <div class="form-group">
+                <label>雰囲気・ニュアンス</label>
+                <select id="vibeInput">
+                    <option value="王道">王道・直球</option>
+                    <option value="ギャップ">意外性・ギャップ</option>
+                    <option value="エモーショナル">エモーショナル・共感</option>
+                    <option value="理詰め">データ・ロジック</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>ターゲット（誰に向けたメッセージか）</label>
+                <input type="text" id="targetInput" placeholder="例：30代女性, 忙しい会社員">
+            </div>
+
+            <div class="form-group">
+                <label>キーワード（カンマ区切り）</label>
+                <input type="text" id="keywordsInput" placeholder="例：失敗しない, 簡単, 衝撃">
+            </div>
+
+            <button class="btn-generate" onclick="generate()">この内容でタイトルを生成する</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 10px;">おいしいタイトルを調理中...</p>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <!-- カテゴリごとの結果がここに挿入されます -->
+        </div>
+    </div>
+
+    <script>
+        async function generate() {
+            const topic = document.getElementById('topicInput').value.trim() || 'カレー';
+            const vibe = document.getElementById('vibeInput').value;
+            const target = document.getElementById('targetInput').value.trim();
+            const keywords = document.getElementById('keywordsInput').value.split(',').map(k => k.trim());
+
+            const loading = document.getElementById('loading');
+            const resultsSection = document.getElementById('resultsSection');
+
+            loading.style.display = 'block';
+            resultsSection.style.display = 'none';
+
+            try {
+                const response = await fetch('/generate_titles', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, vibe, target, keywords })
+                });
+
+                const data = await response.json();
+                renderResults(data.categories);
+            } catch (error) {
+                alert('エラーが発生しました: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function renderResults(categories) {
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.innerHTML = '';
+            resultsSection.style.display = 'block';
+
+            categories.forEach(cat => {
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                
+                let titlesHtml = '';
+                cat.titles.forEach(title => {
+                    const charCount = title.length;
+                    titlesHtml += `
+                        <div class="title-item">
+                            <div class="title-text-wrap">
+                                <div class="title-text">${title}</div>
+                                <div class="title-meta">${charCount}文字</div>
+                            </div>
+                            <button class="btn-copy" onclick="copyText(this, '${title.replace(/'/g, "\\'")}')">コピー</button>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="category-header">
+                        <div class="category-name">${cat.name}</div>
+                        <div class="category-desc">${cat.description}</div>
+                    </div>
+                    <div class="titles-list">
+                        ${titlesHtml}
+                    </div>
+                `;
+                resultsSection.appendChild(card);
+            });
+            
+            // スムーズにスクロール
+            window.scrollTo({ top: resultsSection.offsetTop - 20, behavior: 'smooth' });
+        }
+
+        function copyText(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = '完了！';
+                btn.style.background = '#000';
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.background = 'var(--secondary)';
+                }, 1000);
+            });
+        }
+    </script>
+</body>
+</html>
